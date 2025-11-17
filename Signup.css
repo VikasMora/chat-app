@@ -1,0 +1,51 @@
+
+:root{
+	--bg: #f8fafc;
+	--card: #ffffff;
+	--accent: #0ea5e9;
+	--muted: #6b7280;
+	--radius: 12px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+	margin:0;
+	font-family:system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+	background:linear-gradient(180deg,#f0f9ff 0%,var(--bg) 100%);
+	color:#111827;
+}
+
+.page{
+	min-height:100vh;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	padding:32px 16px;
+}
+
+.signup{
+	width:100%;
+	max-width:520px;
+	background:var(--card);
+	padding:28px;
+	border-radius:var(--radius);
+	box-shadow:0 8px 30px rgba(2,6,23,0.06);
+}
+
+.signup__title{margin:0 0 18px 0;font-size:20px}
+.signup__label{display:block;margin:10px 0 6px 0;font-size:13px;color:var(--muted)}
+.signup__input{width:100%;padding:12px 14px;border:1px solid #e6e9ef;border-radius:8px;font-size:15px}
+.signup__input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(14,165,233,0.08)}
+
+.password-row{display:flex;gap:8px;align-items:center}
+.password-row .signup__input{flex:1}
+.toggle-pass{background:transparent;border:1px solid #e6e9ef;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+
+.signup__btn{width:100%;margin-top:18px;padding:12px 14px;background:var(--accent);color:white;border:0;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer}
+.signin{font-size:13px;color:var(--muted);margin-top:14px;text-align:center}
+.signin a{color:var(--accent);text-decoration:none;font-weight:600}
+
+.error{color:#b91c1c;margin-top:10px;font-size:14px}
+
+@media(min-width:900px){.signup{padding:36px}}

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="Signup.css">
+</head>
+<body>
+    <main class="page">
+        <form class="signup" id="signupForm" novalidate>
+            <h1 class="signup__title">Create Account</h1>
+
+            <label class="signup__label" for="name">Full name</label>
+            <input class="signup__input" id="name" name="name" type="text" placeholder="Your full name" autocomplete="name" required>
+
+            <label class="signup__label" for="mobile">Mobile number</label>
+            <input class="signup__input" id="mobile" name="mobile" type="tel" inputmode="tel" pattern="[0-9]{10,15}" placeholder="e.g. 0712345678" autocomplete="tel" required>
+
+            <label class="signup__label" for="password">Password</label>
+            <div class="password-row">
+                <input class="signup__input" id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" required>
+                <button type="button" class="toggle-pass" data-target="password" aria-label="Show password">Show</button>
+            </div>
+
+            <label class="signup__label" for="confirm">Confirm password</label>
+            <div class="password-row">
+                <input class="signup__input" id="confirm" name="confirm" type="password" placeholder="Repeat your password" autocomplete="new-password" required>
+                <button type="button" class="toggle-pass" data-target="confirm" aria-label="Show confirm password">Show</button>
+            </div>
+
+            <p class="error" id="error" aria-live="polite" style="display:none"></p>
+
+            <button class="signup__btn" type="submit">Sign Up</button>
+
+            <p class="signin">Already have an account? <a href="index.html">Sign in</a></p>
+        </form>
+    </main>
+
+    <script>
+    (function(){
+        const API = 'http://localhost:4000';
+        const form = document.getElementById('signupForm');
+        const name = document.getElementById('name');
+        const mobile = document.getElementById('mobile');
+        const pass = document.getElementById('password');
+        const confirm = document.getElementById('confirm');
+        const error = document.getElementById('error');
+        document.querySelectorAll('.toggle-pass').forEach(btn => {
+            btn.addEventListener('click', function(){
+                const targetId = btn.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                if (!input) return;
+                const isPwd = input.type === 'password';
+                input.type = isPwd ? 'text' : 'password';
+                btn.textContent = isPwd ? 'Hide' : 'Show';
+            });
+        });
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            error.style.display = 'none';
+            if (pass.value !== confirm.value){
+                error.textContent = 'Passwords do not match.';
+                error.style.display='block';
+                return;
+            }
+            const body = { mobile: mobile.value.trim(), name: name.value.trim(), password: pass.value };
+            try {
+                const res = await fetch(API + '/auth/signup', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Signup failed');
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('currentUser', JSON.stringify(data.user));
+                window.location.href = 'Chat.html';
+            } catch(err){
+                error.textContent = err.message;
+                error.style.display='block';
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

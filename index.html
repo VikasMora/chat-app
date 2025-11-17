@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="page">
+        <form class="login" id="loginForm" novalidate>
+            <h1 class="login__title">Sign In</h1>
+
+            <label class="login__label" for="mobile">Mobile number</label>
+            <input class="login__input" id="mobile" name="mobile" type="tel" inputmode="tel" pattern="[0-9]{10,15}" placeholder="e.g. 0712345678" autocomplete="tel" required>
+
+            <label class="login__label" for="password">Password</label>
+            <div class="password-row">
+                <input class="login__input" id="password" name="password" type="password" placeholder="Your password" autocomplete="current-password" required>
+                <button type="button" class="toggle-pass" aria-label="Show password">Show</button>
+            </div>
+
+            <button class="login__btn" type="submit">Log In</button>
+            <p id="loginError" style="color:#b91c1c;font-size:13px;margin-top:10px;display:none"></p>
+
+            <p class="signup">Don't have an account? <a href="Signup.html">Sign up</a></p>
+        </form>
+    </main>
+
+    <script src="http://localhost:4000/socket.io/socket.io.js"></script>
+    <script>
+    (function(){
+        const API = 'http://localhost:4000';
+        const form = document.getElementById('loginForm');
+        const mobile = document.getElementById('mobile');
+        const password = document.getElementById('password');
+        const errorBox = document.getElementById('loginError');
+        const toggle = document.querySelector('.toggle-pass');
+        if (toggle && password) {
+            toggle.addEventListener('click', function(){
+                const isPwd = password.type === 'password';
+                password.type = isPwd ? 'text' : 'password';
+                toggle.textContent = isPwd ? 'Hide' : 'Show';
+            });
+        }
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            errorBox.style.display = 'none';
+            const body = { mobile: mobile.value.trim(), password: password.value };
+            try {
+                const res = await fetch(API + '/auth/login', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Login failed');
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('currentUser', JSON.stringify(data.user));
+                window.location.href = 'Chat.html';
+            } catch(err){
+                errorBox.textContent = err.message;
+                errorBox.style.display = 'block';
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
